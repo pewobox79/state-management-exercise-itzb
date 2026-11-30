@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import {validate} from "../utils/validate";
 
 export type Booking = {
   name: string;
@@ -8,23 +9,6 @@ export type Booking = {
 };
 export type Errors = Partial<Record<keyof Booking, string>>;
 const initialValues: Booking = { name: '', arrival: '', departure: '', guests: 1 };
-
-// Pure function: validates individual fields and relationships between fields.
-export function validate(values: Booking): Errors {
-  const errors: Errors = {};
-  if (!values.name.trim()) errors.name = 'Bitte Namen eingeben.';
-  if (!values.arrival) errors.arrival = 'Bitte Anreise auswählen.';
-  if (!values.departure) errors.departure = 'Bitte Abreise auswählen.';
-  // Native date inputs provide YYYY-MM-DD. ISO dates can be compared directly.
-  if (values.arrival && values.departure && values.departure <= values.arrival) {
-    errors.departure = 'Die Abreise muss nach der Anreise liegen.';
-  }
-  if (!Number.isInteger(values.guests) || values.guests < 1 || values.guests > 6) {
-    errors.guests = 'Bitte 1 bis 6 Gäste angeben.';
-  }
-  return errors;
-}
-
 export function useBookingForm() {
   const [values, setValues] = useState<Booking>(initialValues);
   const [attempted, setAttempted] = useState(false);
@@ -38,6 +22,7 @@ export function useBookingForm() {
 
   function update<K extends keyof Booking>(key: K, value: Booking[K]) {
     setValues(prev => ({ ...prev, [key]: value }));
+    console.log("values inside update", values)
     setSaved(null);
   }
 
